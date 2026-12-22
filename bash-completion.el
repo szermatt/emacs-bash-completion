@@ -1,9 +1,9 @@
 ;;; bash-completion.el --- Bash completion for the shell buffer -*- lexical-binding: t -*-
 
-;; Copyright (C) 2009 Stephane Zermatten
+;; Copyright (C) 2009-2026 Stephane Zermatten
 
 ;; Author: Stephane Zermatten <szermatt@gmx.net>
-;; Maintainer: Stephane Zermatten <szermatt@gmail.com>
+;; Maintainer: Stephane Zermatten <szermatt@gmx.net>
 ;; Version: 3.2.1snapshot
 ;; Keywords: convenience, unix
 ;; URL: http://github.com/szermatt/emacs-bash-completion
