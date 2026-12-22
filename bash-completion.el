@@ -595,15 +595,19 @@ Returns (list stub-start stub-end completions) with
                     comp-start comp-pos
                     (process-get process 'wordbreaks)))
              (stub-start (bash-completion--stub-start comp)))
+        (if (zerop (length (bash-completion--stub comp)))
+            ;; There is nothing to complete
+            (list stub-start comp-pos nil)
 
-        (bash-completion--customize process comp)
-        (list
-         stub-start
-         comp-pos
-         (if dynamic-table
-             (bash-completion--completion-table-with-cache
-              comp process)
-           (bash-completion-comm comp process)))))))
+          ;; Run completion
+          (bash-completion--customize process comp)
+          (list
+           stub-start
+           comp-pos
+           (if dynamic-table
+               (bash-completion--completion-table-with-cache
+                comp process)
+             (bash-completion-comm comp process))))))))
 
 (defun bash-completion--find-last (elt array)
   "Return the position of the last instance of ELT in ARRAY or nil."

@@ -1058,4 +1058,55 @@ $ ")))))
           (should (equal "loaded1 loaded2\n" (buffer-string))))
         (should-not (file-exists-p (expand-file-name "error.sh" tempdir)))))))
 
+(ert-deftest bash-completion-at-point-in-buffer ()
+  (bash-completion_test-harness "" t
+   (ert-with-test-buffer ()
+     (let ((completion-at-point-functions (list #'bash-completion-capf-nonexclusive ))
+           (completion-styles '(basic))
+           (minibuffer-completion-auto-choose t))
+       (insert "reado")
+       (completion-at-point)
+       (should (equal "readonly " (buffer-string)))))))
+
+(ert-deftest bash-completion-at-point-in-buffer-ignore-full-line-comments ()
+  (bash-completion_test-harness "" t
+   (ert-with-test-buffer ()
+     (let ((completion-at-point-functions (list #'bash-completion-capf-nonexclusive ))
+           (completion-styles '(basic))
+           (minibuffer-completion-auto-choose t))
+       ;; Make sure the process is setup (required for tokenization)
+       (insert "reado")
+       (completion-at-point)
+       (insert "\n")
+
+       ;; There shouldn't be any completion or setup run after this
+       ;; point, event debug-info should stay empty.
+       (setq bash-completion--debug-info nil)
+       (insert "# this is reado")
+       (completion-at-point)
+       (should (equal "readonly \n# this is reado" (buffer-string)))
+
+       ;; Nothing should have run
+       (should (null bash-completion--debug-info))))))
+
+(ert-deftest bash-completion-at-point-in-buffer-ignore-completion-within-comment ()
+  (bash-completion_test-harness "" t
+   (ert-with-test-buffer ()
+     (let ((completion-at-point-functions (list #'bash-completion-capf-nonexclusive ))
+           (completion-styles '(basic))
+           (minibuffer-completion-auto-choose t))
+       ;; Make sure the process is setup (required for tokenization)
+       (insert "reado")
+       (completion-at-point)
+       (insert "\n")
+
+       ;; There shouldn't be any completion or setup run after this
+       ;; point, event debug-info should stay empty.
+       (setq bash-completion--debug-info nil)
+       (insert "ls # --")
+       (completion-at-point)
+
+       ;; Nothing should have run
+       (should (null bash-completion--debug-info))))))
+
 ;;; bash-completion-integration-test.el ends here
