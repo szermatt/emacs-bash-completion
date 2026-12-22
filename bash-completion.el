@@ -1210,7 +1210,12 @@ is set to t."
                   (process-send-string process "EMACS_BASH_COMPLETE=t\n"))
               (dolist (start-file bash-completion-start-files)
                 (when (file-exists-p (bash-completion--expand-file-name start-file))
-                  (process-send-string process (concat ". " start-file "\n"))))
+                  (process-send-string
+                   process
+                   (concat ". "
+                           (bash-completion-quote
+                            (bash-completion--expand-file-name start-file t))
+                           "\n"))))
               (process-send-string
                process
                (concat

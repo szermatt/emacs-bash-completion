@@ -32,6 +32,7 @@
 (require 'bash-completion)
 (require 'dired)
 (require 'ert)
+(require 'ert-x)
 
 (defvar bash-completion_test-notbash-prog (executable-find "dash")
   "Path to a command line executable that is not bash.
@@ -1037,5 +1038,24 @@ $ ")))))
    (should (equal "mycmd   * foobar "
                   (bash-completion_test-complete "mycmd   * f")))
    (should-not (file-exists-p (expand-file-name "error" test-env-dir)))))
+
+(ert-deftest bash-completion-integration-start-files-quoting-test ()
+  (ert-with-temp-directory tempdir
+    (bash-completion_test-harness
+        ""
+        t ; use-separate-process
+      (make-directory (expand-file-name "dir with spaces" tempdir))
+      (with-temp-file (expand-file-name "dir with spaces/start 'file'; touch error.sh" tempdir)
+        (insert "START_FILE_1=loaded1\n"))
+      (with-temp-file (expand-file-name "dir with spaces/init $var.sh" tempdir)
+        (insert "START_FILE_2=loaded2\n"))
+      (let ((bash-completion-start-files
+             (list (expand-file-name "dir with spaces/start 'file'; touch error.sh" tempdir)
+                   (expand-file-name "dir with spaces/init $var.sh" tempdir)
+                   "~/does not exist.sh")))
+        (bash-completion-send "echo $START_FILE_1 $START_FILE_2")
+        (with-current-buffer (bash-completion-buffer)
+          (should (equal "loaded1 loaded2\n" (buffer-string))))
+        (should-not (file-exists-p (expand-file-name "error.sh" tempdir)))))))
 
 ;;; bash-completion-integration-test.el ends here
