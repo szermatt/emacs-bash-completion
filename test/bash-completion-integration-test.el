@@ -744,10 +744,10 @@ $ ")))))
                     (funcall compfunc-some "some/"
                              (lambda (c) (string= c "some/file")) t)))
      (should (equal nil
-                    (funcall compfunc-some "some/" (lambda (c) nil) t)))
+                    (funcall compfunc-some "some/" (lambda (_) nil) t)))
      (should (bash-completion_test-equal-any-order
               '("some/file" "some/filled")
-              (funcall compfunc-some "some/" (lambda (c) t) t)))
+              (funcall compfunc-some "some/" (lambda (_) t) t)))
 
      ;; try-completion
      (should (equal "some/filled " (funcall compfunc-one "some/fill" nil nil)))
@@ -920,7 +920,7 @@ $ ")))))
    ;; The first time initializes completion, the second time executes
    ;; an already initialized completion. The two cases behave very
    ;; differently, so we test both.
-   (dotimes (i 2)
+   (dotimes (_ 2)
      (should (equal
               "dummy dummy "
               (bash-completion_test-complete "dummy dum")))
