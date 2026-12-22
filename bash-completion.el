@@ -873,6 +873,12 @@ with new tokens prepended to it."
      token
      (buffer-substring-no-properties local-start (point))))
   (cond
+   ;; reached end
+   ((>= (point) end)
+    (bash-completion-tokenize-set-end token)
+    (when quote
+      (push (cons 'quote quote) token))
+    (push token tokens))
    ;; an escaped char, skip, whatever it is
    ((and (char-before) (= ?\\ (char-before)))
     (forward-char)

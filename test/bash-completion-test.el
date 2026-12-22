@@ -142,7 +142,14 @@ The return value is the one returned by BODY."
 		 (bash-completion-test-with-buffer
   		  "to \"infinity;&|and\" beyond"
   		  (bash-completion-strings-from-tokens
-  		   (bash-completion-tokenize 1 (point-max)))))))
+  		   (bash-completion-tokenize 1 (point-max))))))
+
+  ;; stops at end even inside an unclosed quote
+  (should (equal '("echo" "an unclosed ")
+		 (bash-completion-test-with-buffer
+		  "echo 'an unclosed \nquote'\n"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 19))))))
 
 (ert-deftest bash-completion--parse-test ()
   (let ((wordbreaks "@><=;|&(:'\""))
