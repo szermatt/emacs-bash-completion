@@ -745,9 +745,9 @@ TOKENS should be in the format returned by `bash-completion-tokenize'."
 (defun bash-completion-tokenize (start end &optional wordbreaks)
   "Tokenize the portion of the current buffer between START and END.
 
-This function splits a BASH command line into tokens.  It knows
-about quotes, escape characters and special command separators such
-as ;, | and &&.  If specified WORDBREAKS contains extra word breaks,
+This function splits a BASH command line into tokens. It knows about
+quotes, escape characters and special command separators such as ;, |
+and && and comments. If specified WORDBREAKS contains extra word breaks,
 usually taken from COMP_WORDBREAKS, to apply while tokenizing.
 
 This method returns a list of tokens found between START and END,
@@ -802,15 +802,21 @@ continue.
 
 Return TOKENS with new tokens prepended."
   (skip-chars-forward " \t\r" limit)
-  (if (eq ?\n (char-after))
-      (progn
-        (goto-char (1+ (point)))
-        (cons `((str . "\n") (range ,(point) . ,(1+ (point)))) tokens))
+  (cond
+   ((eq ?\n (char-after))
+    (goto-char (1+ (point)))
+    (cons `((str . "\n") (range ,(point) . ,(1+ (point)))) tokens))
+   ((and (eq ?\# (char-after))
+         (or (null tokens)
+             (memq (char-before) '(?\s ?\t ?\r ?\n ?\; ?& ?| ?\( ?\) ?< ?>))))
+    (skip-chars-forward "^\n" limit)
+    tokens)
+   (t
     (bash-completion-tokenize-0
      limit tokens
      (list
       (cons 'str "")
-      (cons 'range (cons (point) nil))))))
+      (cons 'range (cons (point) nil)))))))
 
 (defun bash-completion-tokenize-0 (end tokens token)
   "Tokenize the rest of the token until END and add it into TOKENS.

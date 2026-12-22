@@ -151,6 +151,61 @@ The return value is the one returned by BODY."
 		  (bash-completion-strings-from-tokens
 		   (bash-completion-tokenize 1 19))))))
 
+(ert-deftest bash-completion-tokenize-with-comments ()
+  (should (equal '("echo" "a#b")
+        	 (bash-completion-test-with-buffer
+		  "echo a#b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max))))))
+
+  (should (equal '("echo" "a")
+        	 (bash-completion-test-with-buffer
+		  "echo a #b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max))))))
+
+  (should (equal '("echo" "a")
+        	 (bash-completion-test-with-buffer
+		  "echo a # b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max))))))
+
+  (should (equal '("echo" "a" "\n" "echo" "b")
+        	 (bash-completion-test-with-buffer
+		  "echo a # e o l\necho b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max))))))
+
+  (should (equal '("\n" "echo" "b")
+        	 (bash-completion-test-with-buffer
+		  "# comment at start\necho b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max))))))
+
+  (should (equal '("echo" "a" ";" "\n" "echo" "b")
+        	 (bash-completion-test-with-buffer
+		  "echo a;# comment\necho b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max))))))
+
+  (should (equal '("echo" "# not a comment")
+        	 (bash-completion-test-with-buffer
+		  "echo \"# not a comment\""
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max))))))
+
+  (should (equal '("echo" "a" "=" "#b")
+        	 (bash-completion-test-with-buffer
+		  "echo a=#b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 (point-max) "=")))))
+
+  (should (equal '("echo" "a")
+        	 (bash-completion-test-with-buffer
+		  "echo a # comment\necho b"
+		  (bash-completion-strings-from-tokens
+		   (bash-completion-tokenize 1 12))))))
+
 (ert-deftest bash-completion--parse-test ()
   (let ((wordbreaks "@><=;|&(:'\""))
     ;; cursor at end of word
