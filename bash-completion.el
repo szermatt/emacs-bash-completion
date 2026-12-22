@@ -385,7 +385,7 @@ returned."
              "echo -n $BASH_VERSION ; "
              "[[ ${BASH_VERSINFO[0]} -gt 4 || ( ${BASH_VERSINFO[0]} = 4 && ${BASH_VERSINFO[1]} -ge 2 ) ]]")
             process))
-    (error "bash-completion.el requires at least Bash 4.2, not %s."
+    (error "Package bash-completion.el requires at least Bash 4.2, not %s"
            (with-current-buffer (bash-completion--get-buffer process)
              (buffer-substring-no-properties
               (point-min) (point-max)))))
@@ -394,7 +394,7 @@ returned."
            "  local l; "
            "  while read l; do "
            "    [[ \"$l\" = \"==eof==\" ]] && break;"
-           "    if [[ \"$l\" != */ && -d \"${l/#\~/$HOME}\" ]]; then echo \"$l/\"; else echo \"$l\"; fi; "
+           "    if [[ \"$l\" != */ && -d \"${l/#~/$HOME}\" ]]; then echo \"$l/\"; else echo \"$l\"; fi; "
            "  done; "
            "} ; function __ebcompgen {"
            "    local fd p=$(mktemp -u);"
@@ -874,7 +874,7 @@ with new tokens prepended to it."
   ;; append them
   (let ((local-start (point)))
     (when (= (skip-chars-forward
-              (concat "[;&|" bash-completion-wordbreaks "]")
+              (concat ";&|" bash-completion-wordbreaks)
               end)
              0)
       (skip-chars-forward
@@ -917,7 +917,9 @@ with new tokens prepended to it."
 (defun bash-completion-nonsep (quote wordbreaks)
   "Return the set of non-breaking characters when QUOTE is the current quote.
 
-QUOTE should be nil, ?' or ?\"."
+QUOTE should be nil, ?' or ?\".
+WORDBREAKS is a string of additional word-breaking characters
+used when QUOTE is nil."
   (concat
    "^ \t\n\r"
    (if (null quote) (concat ";&|'\"" wordbreaks)
@@ -1326,7 +1328,10 @@ Return a bash command-line for going to `default-directory' or \"\"."
       "")))
 
 (defun bash-completion--customize (process comp &optional forced)
-  "Initialize current shell in PROCESS and fetch compgen args for COMP."
+  "Initialize current shell in PROCESS and fetch compgen args for COMP.
+
+When FORCED is non-nil, fetch compgen args even if COMP already
+has them."
   (when (and (not (eq 'command (bash-completion--type comp)))
              (or forced (null (bash-completion--compgen-args comp))))
     (bash-completion-send
@@ -1486,6 +1491,11 @@ and would like bash completion in Emacs to take these changes into account."
     running))
 
 (defun bash-completion--output-filter (output)
+  "Capture and clean OUTPUT from the bash process in single-process mode.
+
+Used in `comint-preoutput-filter-functions' to redirect OUTPUT to
+`bash-completion-output-buffer', stripping carriage returns and
+ANSI escape sequences, and return an empty string."
   (with-current-buffer (bash-completion--get-buffer nil)
     (let ((begin (point-max)))
       (goto-char begin)
@@ -1529,6 +1539,10 @@ TIMEOUT is the timeout value for this operation, if nil the value of
 
 DEBUG-CONTEXT, if specified, is appended to the debug info under
 the key `debug-context'.
+
+DEFINE-FUNCTIONS, if non-nil when
+`bash-completion-use-separate-processes' is nil, defines the
+helper bash functions before running COMMANDLINE.
 
 Once this command has run without errors, you will find the
 result of the command in the bash completion process buffer or in
@@ -1719,10 +1733,17 @@ characters.  These are output as-is."
       (terpri))))
 
 (defun bash-completion--get-output (process)
-  "Return the output of the last command sent through `bash-completion-send'."
+  "Return the output of the last command sent to PROCESS.
+
+PROCESS is the bash process to which the command was sent through
+`bash-completion-send'."
   (with-current-buffer (bash-completion--get-buffer process) (buffer-string)))
 
 (defun bash-completion--expand-file-name (name &optional local-part-only)
+  "Expand file NAME, accounting for remote `default-directory'.
+
+If LOCAL-PART-ONLY is non-nil and `default-directory' is remote,
+return only the local name component of the expanded path."
   (let* ((remote (file-remote-p default-directory))
          (expanded (if (and remote
                             (not (file-remote-p name))
@@ -1765,7 +1786,11 @@ Parse that data from the buffer output using
 This parses data added by `bash-completion--side-channel-data'
 being run by the shell and removes it from the buffer.
 
-Return the parsed value, as a string or nil."
+When TOKENIZE is non-nil, tokenize the parsed value using
+`bash-completion-tokenize' and return a list of strings instead
+of a single string.
+
+Return the parsed value, as a string, a list of strings, or nil."
   (save-excursion
     (goto-char (point-min))
     (let ((case-fold-search nil))
