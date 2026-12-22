@@ -1040,6 +1040,7 @@ $ ")))))
    (should-not (file-exists-p (expand-file-name "error" test-env-dir)))))
 
 (ert-deftest bash-completion-integration-start-files-quoting-test ()
+  (skip-unless (fboundp 'ert-with-temp-directory))
   (ert-with-temp-directory tempdir
     (bash-completion_test-harness
         ""
