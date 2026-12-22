@@ -828,7 +828,14 @@ Return (const return-value new-buffer-content)"
   (should (equal "'a$b'" (bash-completion-quote "a$b")))
 
   ;; quoted single quote
-  (should (equal "'a'\\''b'" (bash-completion-quote "a'b"))))
+  (should (equal "'a'\\''b'" (bash-completion-quote "a'b")))
+
+  ;; newlines must be quoted
+  (should (equal "'a\nb'" (bash-completion-quote "a\nb")))
+  (should (equal "'a\n'" (bash-completion-quote "a\n")))
+  (should (equal "'\na'" (bash-completion-quote "\na")))
+  (should (equal "'a$b\nc'" (bash-completion-quote "a$b\nc")))
+  (should (equal "'a'\\''b\nc'" (bash-completion-quote "a'b\nc"))))
 
 (defmacro --with-fake-bash-completion-send (&rest body)
   "Runs the body in an environment that fakes `bash-completion-send'.

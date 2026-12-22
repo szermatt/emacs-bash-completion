@@ -638,7 +638,7 @@ functions adds single quotes around it and return the result."
   (cond
    ((string= "" word)
     "''")
-   ((string-match "^[a-zA-Z0-9_./-]*$" word)
+   ((string-match-p "\\`[a-zA-Z0-9_./-]*\\'" word)
     word)
    (t
     (concat "'"
