@@ -409,7 +409,7 @@ returned."
            "  }; "
            "function __ebcwrapper {"
            " COMP_TYPE=9; COMP_KEY=9; _EMACS_COMPOPT=\"\";"
-           " eval $__EBCWRAPPER;"
+           " eval \"$__EBCWRAPPER\";"
            " local n=$?;"
            " if [[ $n = 124 ]]; then"
            (bash-completion--side-channel-data "wrapped-status" "124")

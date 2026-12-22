@@ -1021,4 +1021,21 @@ $ ")))))
                   (concat
                    "boo$ function")))))
 
+(ert-deftest bash-completion-integration-ebcwrapper-quoting-test ()
+  (bash-completion_test-with-shell-harness
+   (concat ; .bashrc
+    "function _mycmd {\n"
+    "  if [[ \"$COMP_LINE\" = \"mycmd   * f\" ]]; then\n"
+    "    COMPREPLY=( foobar )\n"
+    "  fi\n"
+    "}\n"
+    "complete -F _mycmd mycmd\n")
+   nil ; use-separate-process
+   (let ((default-directory test-env-dir))
+     (with-temp-file "a'; touch error; echo '"
+       (insert "test")))
+   (should (equal "mycmd   * foobar "
+                  (bash-completion_test-complete "mycmd   * f")))
+   (should-not (file-exists-p (expand-file-name "error" test-env-dir)))))
+
 ;;; bash-completion-integration-test.el ends here
